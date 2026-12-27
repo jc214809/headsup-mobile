@@ -99,3 +99,23 @@ test("packs that start off are real packs, and not all of them", () => {
   assert.ok(START_OFF.length && START_OFF.length < packs.size);
   for (const pack of START_OFF) assert.ok(packs.has(pack), pack);
 });
+
+const PER_GAME = 24; // 2 minutes at 5 seconds a picture; 1 minute and 10 pictures need fewer
+
+test("every pack is big enough for the longest game", () => {
+  for (const pack of new Set(DECK.map((p) => p.group))) {
+    const n = DECK.filter((p) => p.group === pack).length;
+    assert.ok(n >= PER_GAME, `${pack} has ${n}`);
+  }
+});
+
+test("no game repeats a picture until it has shown them all, wherever the last game stopped", () => {
+  const ids = Array.from({ length: PER_GAME }, (_, i) => `p${i}`);
+  const dealer = new Dealer();
+  for (let game = 0; game < 300; game++) {
+    dealer.newGame();
+    const length = game % 2 ? PER_GAME : 1 + (game % PER_GAME);
+    const dealt = Array.from({ length }, () => dealer.next(ids));
+    assert.equal(new Set(dealt).size, length);
+  }
+});

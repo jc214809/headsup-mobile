@@ -67,12 +67,18 @@ export function shuffled(list, random = Math.random) {
   return out;
 }
 
-/** Deals every picture once before any comes round again, across games as well as within one. */
+/** Deals every picture once before any comes round again, across games as well as within one: a game
+ *  that starts on the last few of a pile still sees the whole pack before a repeat. */
 export class Dealer {
   #pile = [];
   #last = null;
+  #thisGame = new Set();
   constructor(random = Math.random) {
     this.random = random;
+  }
+
+  newGame() {
+    this.#thisGame.clear();
   }
 
   next(ids) {
@@ -80,10 +86,15 @@ export class Dealer {
     if (!inPlay.size) return null;
     this.#pile = this.#pile.filter((id) => inPlay.has(id));
     if (!this.#pile.length) {
-      this.#pile = shuffled(ids, this.random);
+      if (ids.every((id) => this.#thisGame.has(id))) this.#thisGame.clear(); // seen them all: start over
+      const seen = ids.filter((id) => this.#thisGame.has(id));
+      const unseen = ids.filter((id) => !this.#thisGame.has(id));
+      this.#pile = [...shuffled(seen, this.random), ...shuffled(unseen, this.random)]; // dealt from the end
       if (this.#pile.length > 1 && this.#pile.at(-1) === this.#last) this.#pile.unshift(this.#pile.pop());
     }
-    return (this.#last = this.#pile.pop());
+    this.#last = this.#pile.pop();
+    this.#thisGame.add(this.#last);
+    return this.#last;
   }
 }
 

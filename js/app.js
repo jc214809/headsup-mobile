@@ -12,7 +12,8 @@ const HOLD_TO_STOP_MS = 2000; // as long as #stop.holding in style.css
 const settings = loadSettings();
 const off = new Set(settings.off);
 for (const pack of START_OFF.filter((name) => !settings.met.includes(name))) {
-  for (const p of DECK) if (p.group === pack) off.add(p.id);
+  const hadThemOn = settings.met.includes("Villains") && !off.has("maleficent"); // when it was two packs
+  if (!hadThemOn) for (const p of DECK) if (p.group === pack) off.add(p.id);
   settings.met.push(pack); // only the first time: after that it's as the family left it
 }
 const dealer = new Dealer();
@@ -155,6 +156,7 @@ function startGame() {
   const byCards = settings.length === "cards";
   game = { results: [], byCards, timer: byCards ? null : new Timer(Number(settings.length) * 1000), busy: false };
   tilt = new Tilt();
+  dealer.newGame();
   touches.clear();
   // Nodding hides the buttons: they sit where the player's hands do.
   $("got").hidden = $("skip").hidden = nodding();

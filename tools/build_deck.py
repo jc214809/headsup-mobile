@@ -32,7 +32,8 @@ def ref(file, box=None, **fix):
     return {"file": file, "box": box, **fix}
 
 
-# {pack: [(name, source)]}. A source is a board sprite ("character/ART"), a ref() to a chart, or a
+# {pack: [(name, source)]}. A pack holds at least 24, so a 2 minute game needn't repeat one (a test holds
+# it); a character can be in twice with a different picture. A source is a board sprite ("character/ART"), a ref() to a chart, or a
 # "module:ART" from display/fireworks/actors or display/landmarks. ref() fixes: cell is the chart's cell
 # size in pixels when it can't be found; turn stands a sideways chart up; crop keeps a (left, top, right,
 # bottom) box of cells; erase drops the backdrop near an RGB, working in from the edges; drop
@@ -66,6 +67,16 @@ PACKS = {
         ("Launchpad McQuack", ref("Launchpad McQuack.jpg")),
         ("Figment", "figment/art"),
         ("Castle", "castle"),
+        ("Sorcerer Mickey", "mickey/ART"),
+        ("Mickey and Minnie", ref("mickey_minnie_kiss.jpg")),
+        ("Donald Duck", "three_caballeros:DONALD_64"),
+        ("Goofy's Airplane", "goofy/art"),
+        ("Pluto", ref("Pluto.jpg")),
+        ("Chip in a Santa Hat", "readme:Chip and Dale Christmas.jpg:Chip"),
+        ("Dale in a Santa Hat", "readme:Chip and Dale Christmas.jpg:Dale"),
+        ("Penguin Waiter", "penguin_waiters:PENGUIN_64"),
+        ("Santa", "santa_train/SANTA_WAVE_64[0]"),
+        ("Santa's Train", "santa_train/ENGINE_64"),
     ],
     "Toy Story": [
         ("Woody", ref("woody.jpg")),
@@ -85,15 +96,13 @@ PACKS = {
         ("Ducky", "toy4:Ducky"),
         ("Duke Caboom", "toy4:Duke Caboom"),
         ("Gabby Gabby", "toy4:Gabby Gabby"),
-    ],
-    "Frozen": [
-        ("Elsa", ref("Frozen.jpg", (12, 112, 236, 480))),
-        ("Anna", ref("Frozen.jpg", (420, 112, 636, 480))),
-        ("Olaf", ref(FROZEN, (210, 98, 296, 220))),
-        ("Kristoff", "frozen:Kristoff"),
-        ("Sven", "frozen:Sven"),
-        ("Oaken", "frozen:Oaken"),
-        ("Marshmallow", "frozen:Marshmallow"),
+        ("Buzz Lightyear", "toy_story:BUZZ_ART"),
+        ("Woody", "toy_story:WOODY_ART"),
+        ("Buzz Lightyear", "toy4:Buzz Lightyear"),
+        ("Alien", "toy4:An Alien"),
+        ("Bo Peep", "toy4:Bo Peep, new"),
+        ("Bo Peep's Sheep", "readme:Bullseye.jpg:Bo Peep's sheep"),
+        ("Stinky Pete", "readme:Bullseye.jpg:Stinky Pete"),
     ],
     "Princesses": [
         ("Snow White", ref("snow_white_stitched.png")),
@@ -107,43 +116,47 @@ PACKS = {
         ("Tiana", ref("Tiana chibi with crown.png")),
         ("Rapunzel", ref(PAIRS, (812, 664, 1004, 828))),
         ("Merida", ref("Brave.jpg")),
-        ("Moana", ref(PAIRS, (40, 972, 176, 1116))),
         ("Alice", "readme:Princesses_and_Evil_Ladies.jpg:Alice"),
         ("Megara", "pairs:Megara"),
         ("Esmeralda", "readme:Hunchback of Notre Dame.jpg:Esmeralda"),
-    ],
-    "Heroes & Princes": [
-        ("Aladdin", "pairs:Aladdin"),
-        ("Genie", "genie/ART"),
-        ("Hercules", "pairs:Hercules"),
-        ("Maui", ref(PAIRS, (188, 924, 348, 1116))),
-        ("Flynn Rider", "pairs:Flynn Rider"),
-        ("Prince Charming", "pairs:Prince Charming"),
-        ("Prince Eric", "pairs:Prince Eric"),
-        ("Prince Phillip", "pairs:Prince Phillip"),
-        ("Prince Naveen the Frog", "pairs:Naveen"),
-        ("Li Shang", "pairs:Li Shang"),
-        ("John Smith", "pairs:John Smith"),
         ("Tinker Bell", ref("Tink.jpg")),
+        ("Snow White", "pairs:Snow White"),
+        ("Cinderella", "readme:Princesses_and_Evil_Ladies.jpg:Cinderella, ball"),
+        ("Aurora", "readme:Detailed princesses.jpg:Aurora"),
+        ("Ariel", "readme:Detailed princesses.jpg:Ariel"),
+        ("Belle", "readme:Princesses_and_Evil_Ladies.jpg:Belle, blue"),
+        ("Jasmine", "readme:Detailed princesses.jpg:Jasmine"),
+        ("Tiana and the Frog", ref("Tiana.jpg")),
+        ("Rapunzel", "readme:Detailed princesses.jpg:Rapunzel"),
+        ("Merida", "archer/ART"),
     ],
-    "Beauty and the Beast": [
-        ("Beast", "readme:belle and beast.jpg:The Beast"),
-        ("Lumiere", "tea:Lumiere"),
-        ("Cogsworth", "tea:Cogsworth"),
-        ("Mrs. Potts", "tea:Mrs. Potts"),
-        ("Chip the Teacup", "tea:Chip"),
-        ("Enchanted Rose", ref("Enchanted rose.jpg")),
+    "Frozen, Moana & Stitch": [
+        ("Elsa", ref("Frozen.jpg", (12, 112, 236, 480))),
+        ("Anna", ref("Frozen.jpg", (420, 112, 636, 480))),
+        ("Olaf", ref(FROZEN, (210, 98, 296, 220))),
+        ("Kristoff", "frozen:Kristoff"),
+        ("Sven", "frozen:Sven"),
+        ("Oaken", "frozen:Oaken"),
+        ("Marshmallow", "frozen:Marshmallow"),
+        ("Moana", ref(PAIRS, (40, 972, 176, 1116))),
+        ("Maui", ref(PAIRS, (188, 924, 348, 1116))),
+        ("Pua", ref("pua.jpg")),
+        ("Heihei", ref("hei-hei.jpg", white=((3, 14, 18, 21),))),
+        ("Stitch", "stitch_surf/STAND_ART"),
+        ("Elsa", "frozen:Elsa"),
+        ("Elsa", "readme:Princesses_and_Evil_Ladies.jpg:Elsa"),
+        ("Elsa", "readme:Princesses with props.jpg:Elsa"),
+        ("Anna", "frozen:Anna"),
+        ("Anna", "readme:Princesses_and_Evil_Ladies.jpg:Anna"),
+        ("Olaf", ref("Frozen.jpg", (236, 212, 404, 480))),
+        ("Hans", "frozen:Hans"),
+        ("Duke of Weselton", "frozen:The Duke of"),
+        ("Bodyguard", "frozen:The Duke's bodyguard (t"),
+        ("Troll", "frozen:A troll"),
+        ("Heihei", ref("hei-hei-small.jpg")),
+        ("Stitch", ref("sitting_stitch.jpg")),
     ],
-    "The Seven Dwarfs": [
-        ("Doc", "dwarfs:Doc"),
-        ("Dopey", "dwarfs:Dopey"),
-        ("Grumpy", "dwarfs:Grumpy"),
-        ("Happy", "dwarfs:Happy"),
-        ("Sleepy", "dwarfs:Sleepy"),
-        ("Sneezy", "dwarfs:Sneezy"),
-        ("Bashful", "dwarfs:Bashful"),
-    ],
-    "Cars, Nemo & Pixar": [
+    "Pixar Pals": [
         ("Lightning McQueen", "mcqueen/ART"),
         ("Mater", "mater/ART"),
         ("Nemo", ref("Nemo.jpg")),
@@ -156,25 +169,57 @@ PACKS = {
         ("The Up House", ref("Up house with balloons chart.png")),
         ("The Pixar Lamp", "luxo_ball/LUXO_ART"),
         ("The Pixar Ball", "luxo_ball/BALL_ART"),
-    ],
-    "Monsters, Inc.": [
         ("Mike", ref("mike.jpg")),
         ("Sulley", ref("Sulley.jpg")),
         ("Boo", ref("Boo.jpg")),
         ("Randall", "readme:Monsters_Inc.jpg:Randall"),
         ("Celia", "readme:Monsters_Inc.jpg:Celia"),
+        ("Joy", "feelings:Joy"),
+        ("Sadness", "feelings:Sadness"),
+        ("Anger", "feelings:Anger"),
+        ("Disgust", "feelings:Disgust"),
+        ("Anxiety", "feelings:Anxiety"),
+        ("Embarrassment", "feelings:Embarrassment"),
+        ("Ennui", "feelings:Ennui"),
+        ("Boo", "readme:Monsters_Inc.jpg:Boo"),
     ],
-    "Inside Out": [
-        (name, f"feelings:{name}")
-        for name in ("Joy", "Sadness", "Anger", "Disgust", "Anxiety", "Embarrassment", "Ennui")
+    "Storybook Friends": [
+        ("Doc", "dwarfs:Doc"),
+        ("Dopey", "dwarfs:Dopey"),
+        ("Grumpy", "dwarfs:Grumpy"),
+        ("Happy", "dwarfs:Happy"),
+        ("Sleepy", "dwarfs:Sleepy"),
+        ("Sneezy", "dwarfs:Sneezy"),
+        ("Bashful", "dwarfs:Bashful"),
+        ("Beast", "readme:belle and beast.jpg:The Beast"),
+        ("Lumiere", "tea:Lumiere"),
+        ("Cogsworth", "tea:Cogsworth"),
+        ("Mrs. Potts", "tea:Mrs. Potts"),
+        ("Chip the Teacup", "tea:Chip"),
+        ("Enchanted Rose", ref("Enchanted rose.jpg")),
+        ("Aladdin", "pairs:Aladdin"),
+        ("Genie", "genie/ART"),
+        ("Hercules", "pairs:Hercules"),
+        ("Flynn Rider", "pairs:Flynn Rider"),
+        ("Prince Charming", "pairs:Prince Charming"),
+        ("Prince Eric", "pairs:Prince Eric"),
+        ("Prince Phillip", "pairs:Prince Phillip"),
+        ("Prince Naveen the Frog", "pairs:Naveen"),
+        ("Li Shang", "pairs:Li Shang"),
+        ("John Smith", "pairs:John Smith"),
+        ("The Prince", "pairs:The Prince"),
+        ("Phoebus", "readme:Hunchback of Notre Dame.jpg:Phoebus"),
     ],
-    "Animals": [
+    "Animals & Bluey": [
+        ("Bluey", ref("bluey_beads.png")),
+        ("Bingo", ref("bingo.png")),
+        ("Granny Bluey", "grannies:BIG_BLUEY_ART"),
+        ("Granny Bingo", "grannies:BIG_BINGO_ART"),
         ("Winnie the Pooh", "pooh/ART"),
         ("Tigger", "tigger/BOUNCE_ART"),
         ("Eeyore", ref("Pooh and gang.jpg", turn=True, crop=(92, 20, 123, 59),  # Tigger overlaps him
                        drop=((226, 112, 61), (236, 136, 90), (200, 84, 29), (151, 65, 30), (145, 36, 12),
                              (95, 17, 8), (112, 25, 33), (245, 237, 176), (221, 209, 144)))),
-        ("Stitch", "stitch_surf/STAND_ART"),
         ("Simba", ref("Simba and Timon chart.jpg", (328, 732, 630, 1022))),
         ("Mufasa", ref("Mufasa and Simba cross-stitch.png")),
         ("Timon", "readme:Simba and Timon chart.jpg:Timon"),
@@ -183,28 +228,17 @@ PACKS = {
         ("Marie", ref("Marie sitting on pink.png")),
         ("Dalmatian Puppy", ref("Simple Dalmatian puppy with teddy.jpg", (0, 18, 300, 224), cell=4.33)),
         ("Flounder", ref("Flounder.jpg")),
-        ("Pua", ref("pua.jpg")),
-        ("Heihei", ref("hei-hei.jpg", white=((3, 14, 18, 21),))),
         ("Judy Hopps", ref("Detailed Nick and Judy.png", (270, 670, 540, 1375))),
         ("Nick Wilde", ref("Detailed Nick and Judy.png", (545, 675, 885, 1375))),
+        ("Pooh and Tigger", ref("Tigger and Pooh.jpg")),
+        ("Tigger", "tigger/LYING_ART"),
+        ("Simba", ref("simba_bricks.png")),
+        ("Marie", ref("Marie head and paws.png")),
+        ("Marie", ref("Marie walking.png")),
+        ("Judy Hopps", "readme:nick and judy.jpg:Judy"),
+        ("Nick Wilde", "readme:nick and judy.jpg:Nick"),
     ],
-    "Heroes & Games": [
-        ("Baymax", "baymax"),
-        ("Wreck-It Ralph", "ralph/SHOULDER_ART"),
-        ("Vanellope", ref("Vanellope kart.jpg")),
-        ("Thor", ref("Thor.jpg")),
-        ("Groot", ref("Groot.jpg", erase=(140, 70, 160))),
-        ("Rocket", ref("Rocket.jpg")),
-        ("Star-Lord", ref("Star-Lord.jpg")),
-        ("Gamora", ref("Gamora.jpg")),
-    ],
-    "Bluey": [
-        ("Bluey", ref("bluey_beads.png")),
-        ("Bingo", ref("bingo.png")),
-        ("Granny Bluey", "grannies:BIG_BLUEY_ART"),
-        ("Granny Bingo", "grannies:BIG_BINGO_ART"),
-    ],
-    "Star Wars": [
+    "Star Wars & Superheroes": [
         ("Grogu", ref("Baby_Yoda.jpg")),
         ("Yoda", ref("starwars.jpg", (173, 4, 344, 174))),
         ("R2-D2", ref("starwars.jpg", (12, 4, 166, 176))),
@@ -218,14 +252,19 @@ PACKS = {
         ("Stormtrooper", ref("starwars.jpg", (183, 198, 368, 382))),
         ("Darth Vader", ref("Darth-Vader-2.jpg")),
         ("Kylo Ren", ref("kylo-saber.jpg")),
+        ("Baymax", "baymax"),
+        ("Wreck-It Ralph", "ralph/SHOULDER_ART"),
+        ("Vanellope", ref("Vanellope kart.jpg")),
+        ("Thor", ref("Thor.jpg")),
+        ("Groot", ref("Groot.jpg", erase=(140, 70, 160))),
+        ("Rocket", ref("Rocket.jpg")),
+        ("Star-Lord", ref("Star-Lord.jpg")),
+        ("Gamora", ref("Gamora.jpg")),
+        ("Yoda", ref("Yoda-saber.jpg")),
+        ("R2-D2", ref("many Star Wars.jpg", (200, 34, 402, 270))),
+        ("BB-8", ref("many Star Wars.jpg", (33, 44, 192, 248))),
     ],
-    "A Little Spooky": [
-        ("Jack Skellington", ref("Jack Skellington.jpg")),
-        ("Sally", ref("Sally.jpg")),
-        ("Zero", ref("Zero.jpg")),
-        ("Oogie Boogie", ref("Oogie Boogie.jpg")),
-    ],
-    "Villains": [
+    "Villains & Spooky": [
         ("Maleficent", "villains:Maleficent"),
         ("Evil Queen", "villains:The Evil Queen"),
         ("Ursula", ref("Ursula.jpg")),
@@ -240,9 +279,19 @@ PACKS = {
         ("Gaston", "baddies:Gaston"),
         ("Scar", ref("Scar.jpg")),
         ("Zurg", ref(TOYS, (196, 536, 324, 736))),
+        ("Jack Skellington", ref("Jack Skellington.jpg")),
+        ("Sally", ref("Sally.jpg")),
+        ("Zero", ref("Zero.jpg")),
+        ("Oogie Boogie", ref("Oogie Boogie.jpg")),
+        ("Jack and Sally", "jack_sally/PAIR_ART"),
+        ("Zero", ref("zero2.jpg")),
+        ("Magic Mirror", ref("Magic Mirror.jpg")),
+        ("Judge Frollo", "baddies:Judge Frollo"),
+        ("Maleficent", "readme:Princesses_and_Evil_Ladies.jpg:Maleficent"),
+        ("Ursula", "readme:Princesses_and_Evil_Ladies.jpg:Ursula"),
     ],
 }
-START_OFF = {"A Little Spooky", "Villains"}  # packs a grown-up turns on
+START_OFF = {"Villains & Spooky"}  # packs a grown-up turns on
 # Sheets whose README row gives each character's box: "short name:start of the character's name".
 SHEETS = {
     "toy4": "toy_story_4_sheet.png", "frozen": FROZEN, "pairs": PAIRS, "tea": "Beauty and the Beast.jpg",
@@ -356,11 +405,11 @@ def load(led):
             if module == "grannies":  # its palettes are named for her, not the art
                 cls = animation.TRANSITIONS[module]
                 return cells_from_rows(getattr(cls, art), getattr(cls, art.split("_")[1] + "_COLORS"))
-            if module == "three_caballeros":
+            if module in ("three_caballeros", "penguin_waiters"):
                 module = importlib.import_module(f"display.landmarks.{module}")
                 return cells_from_rows(getattr(module, art), module.COLORS)
             module = importlib.import_module(f"display.fireworks.actors.{module}")
-            return cells_from_rows(getattr(module, art), getattr(module, art + "_COLORS"))
+            return cells_from_rows(getattr(module, art), getattr(module, art.removesuffix("_ART") + "_COLORS"))
         return cells_from_rows(sprites[source]["rows"], sprites[source]["colors"])
     return cells
 
@@ -401,10 +450,13 @@ def main():
     entries = [(pack, name, source) for pack, pictures in PACKS.items() for name, source in pictures]
     with ThreadPoolExecutor(4) as pool:
         all_cells = list(pool.map(lambda entry: cells_of(entry[2]), entries))
-    deck, last = [], None
+    deck, last, seen = [], None, {}
     for (group, name, _), cells in zip(entries, all_cells):
         plain = unicodedata.normalize("NFKD", name.lower()).encode("ascii", "ignore").decode()
         slug = "".join(c if c.isalnum() else "-" for c in plain)
+        seen[slug] = seen.get(slug, 0) + 1
+        if seen[slug] > 1:  # another picture of someone already in
+            slug += f"-{seen[slug]}"
         im = sticker(cells)
         im.quantize(64, method=Image.Quantize.FASTOCTREE).save(
             os.path.join(ROOT, "pics", slug + ".png"), optimize=True)

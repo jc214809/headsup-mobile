@@ -3,8 +3,8 @@
 A forehead guessing game for kids who can't read yet: the cards are pictures, not words. One player holds the phone on
 their forehead, everyone else acts out or describes the picture, and they guess who it is.
 
-- **Over 160 characters in packs** to turn on and off: Mickey & Friends, Toy Story, Frozen, Princesses,
-  Star Wars, Bluey and more. *Villains* and *A Little Spooky* start turned off.
+- **Over 200 pictures in nine packs** to turn on and off. Each holds at least 24, enough for a 2 minute
+  game with no repeats. *Villains & Spooky* starts turned off.
 - **Your own photos** too: Choose packs → Add photos. They stay on that phone and are never uploaded.
 - **Look down at the floor** for got it, **up at the ceiling** to skip. Or choose **A grown-up taps** to turn
   nodding off and use buttons. The thresholds are at the top of `js/logic.js`.
