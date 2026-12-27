@@ -1,7 +1,7 @@
 {
-  "name": "Heads Up Pictures",
-  "short_name": "Heads Up",
-  "description": "Heads up with pictures instead of words, for kids who can't read yet.",
+  "name": "Guess Up",
+  "short_name": "Guess Up",
+  "description": "A guessing game with pictures instead of words, for kids who can't read yet.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

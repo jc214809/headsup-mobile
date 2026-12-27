@@ -1,6 +1,6 @@
-# Heads Up Pictures
+# Guess Up
 
-Heads up for kids who can't read yet: the cards are pictures, not words. One player holds the phone on
+A forehead guessing game for kids who can't read yet: the cards are pictures, not words. One player holds the phone on
 their forehead, everyone else acts out or describes the picture, and they guess who it is.
 
 - **69 Disney characters** to start with (plus Bluey, Bingo and a little Star Wars), as pixel-art stickers.
