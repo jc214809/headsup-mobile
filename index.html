@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Heads Up Pictures</title>
+<meta name="description" content="Heads up with pictures instead of words, for kids who can't read yet.">
+<meta name="theme-color" content="#37b6ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Heads Up">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="fonts/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<main id="home" class="screen">
+  <div class="home-main">
+    <h1>Heads Up <span>Pictures</span></h1>
+    <button id="play" class="big go">Play</button>
+    <p id="play-note" role="status"></p>
+    <fieldset class="length">
+      <legend>How long?</legend>
+      <label><input type="radio" name="length" value="60"><span>1 minute</span></label>
+      <label><input type="radio" name="length" value="120"><span>2 minutes</span></label>
+      <label><input type="radio" name="length" value="cards"><span>10 pictures</span></label>
+    </fieldset>
+    <button id="open-pictures" class="plain">Choose pictures</button>
+  </div>
+  <div id="parade" aria-hidden="true"></div>
+</main>
+
+<section id="ready" class="screen" hidden>
+  <button class="corner" data-home>Back</button>
+  <svg viewBox="0 0 220 200" aria-hidden="true">
+    <circle cx="110" cy="122" r="72" fill="#ffd9b8"/>
+    <circle cx="84" cy="132" r="8" fill="#1d2350"/><circle cx="136" cy="132" r="8" fill="#1d2350"/>
+    <path d="M82 156q28 26 56 0" fill="none" stroke="#1d2350" stroke-width="8" stroke-linecap="round"/>
+    <rect x="42" y="38" width="136" height="70" rx="12" fill="#1d2350"/>
+    <rect x="51" y="46" width="118" height="54" rx="5" fill="#ffcf33"/>
+    <path d="M110 52l6 14 15 1-11 10 3 15-13-8-13 8 3-15-11-10 15-1z" fill="#fff"/>
+  </svg>
+  <h2 id="ready-title">Phone on your forehead!</h2>
+  <p id="ready-how"></p>
+  <button id="start" class="big go">Start</button>
+</section>
+
+<section id="count" class="screen" hidden><div id="count-number" role="status"></div></section>
+
+<section id="game" class="screen" hidden>
+  <div id="time" aria-hidden="true"><div id="time-left"></div></div>
+  <button id="stop" class="corner">Hold to stop</button>
+  <img id="card" alt="">
+  <p id="card-name"></p>
+  <button id="skip" class="side">Skip</button>
+  <button id="got" class="side go">Got it!</button>
+  <div id="answer" hidden role="status"></div>
+</section>
+
+<section id="done" class="screen" hidden>
+  <h2 id="done-title"></h2>
+  <ul id="done-list" class="grid"></ul>
+  <div class="row">
+    <button id="again" class="big go">Play again</button>
+    <button class="plain" data-home>Home</button>
+  </div>
+</section>
+
+<section id="pictures" class="screen" hidden>
+  <header>
+    <h2>Choose pictures</h2>
+    <button class="go small" data-home>Done</button>
+  </header>
+  <p class="hint">Tap a picture to leave it out of the game, or to put it back.</p>
+  <label class="switch"><input type="checkbox" id="show-names"> Show the name under each picture</label>
+  <label class="switch"><input type="checkbox" id="sound"> Sounds, and say the name out loud</label>
+  <section>
+    <div class="group-head"><h3>Our own pictures</h3></div>
+    <p class="hint">Family, pets, favourite toys. They stay on this phone.</p>
+    <label class="go small add">Add photos<input type="file" id="add" accept="image/*" multiple></label>
+    <p id="add-note" role="status"></p>
+    <ul id="own" class="grid"></ul>
+  </section>
+  <div id="groups"></div>
+</section>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
