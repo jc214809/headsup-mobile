@@ -19,6 +19,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image, ImageDraw
 
+import drawn
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LONG_SIDE = 600  # px, the picture's long side before its outline
 OUTLINE = 12  # px of white sticker edge
@@ -210,7 +212,7 @@ PACKS = {
         ("The Prince", "pairs:The Prince"),
         ("Phoebus", "readme:Hunchback of Notre Dame.jpg:Phoebus"),
     ],
-    "Animals & Bluey": [
+    "Bluey, Pooh & Pals": [
         ("Bluey", ref("bluey_beads.png")),
         ("Bingo", ref("bingo.png")),
         ("Granny Bluey", "grannies:BIG_BLUEY_ART"),
@@ -291,6 +293,8 @@ PACKS = {
         ("Ursula", "readme:Princesses_and_Evil_Ladies.jpg:Ursula"),
     ],
 }
+# The packs drawn from scratch come first: any toddler knows a lion, whatever films they have seen.
+PACKS = {pack: [(name, f"drawn:{pack}/{name}") for name in pics] for pack, pics in drawn.DRAWN.items()} | PACKS
 START_OFF = {"Villains & Spooky"}  # packs a grown-up turns on
 # Sheets whose README row gives each character's box: "short name:start of the character's name".
 SHEETS = {
@@ -389,6 +393,8 @@ def load(led):
                 old, new = source["recolor"]
                 out = {p: new if near(c, old) else c for p, c in out.items()}
             return biggest_piece(out)
+        if source.startswith("drawn:"):
+            return drawn.cells(*source.removeprefix("drawn:").split("/"))
         if source == "castle":
             from display.fireworks.fireworks import _CASTLE_COLORS, castle_sprite
             return {(x, y): _CASTLE_COLORS[k] for x, y, k in castle_sprite(32)[0]}

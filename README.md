@@ -3,7 +3,7 @@
 A forehead guessing game for kids who can't read yet: the cards are pictures, not words. One player holds the phone on
 their forehead, everyone else acts out or describes the picture, and they guess who it is.
 
-- **Over 200 pictures in nine packs** to turn on and off. Each holds at least 24, enough for a 2 minute
+- **Over 260 pictures in eleven packs** to turn on and off. Each holds at least 24, enough for a 2 minute
   game with no repeats. *Villains & Spooky* starts turned off.
 - **Your own photos** too: Choose packs → Add photos. They stay on that phone and are never uploaded.
 - **Look down at the floor** for got it, **up at the ceiling** to skip. Or choose **A grown-up taps** to turn
@@ -33,6 +33,7 @@ npm test    # the rules, and that every file needed offline exists
 | `js/sound.js` | Tunes and the spoken names |
 | `sw.js` | Offline copy. A phone shows a change the second time it's opened |
 | `tools/build_deck.py` | Makes `pics/` and `js/deck.js` |
+| `tools/drawn.py` | Draws the Animals and Act It Out packs from scratch |
 | `tools/build_icons.cjs` | Makes the home-screen icons from `icons/icon.svg` |
 
 ### Adding a character
