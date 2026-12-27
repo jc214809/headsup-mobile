@@ -29,7 +29,8 @@
       <label><input type="radio" name="length" value="120"><span>2 minutes</span></label>
       <label><input type="radio" name="length" value="cards"><span>10 pictures</span></label>
     </fieldset>
-    <button id="open-pictures" class="plain">Choose pictures</button>
+    <button id="open-pictures" class="plain">Choose packs</button>
+    <p id="packs-on"></p>
   </div>
   <div id="parade" aria-hidden="true"></div>
 </main>
@@ -77,10 +78,9 @@
 
 <section id="pictures" class="screen" hidden>
   <header>
-    <h2>Choose pictures</h2>
+    <h2>Choose packs</h2>
     <button class="go small" data-home>Done</button>
   </header>
-  <p class="hint">Tap a picture to leave it out of the game, or to put it back.</p>
   <label class="switch"><input type="checkbox" id="show-names"> Show the name under each picture</label>
   <label class="switch"><input type="checkbox" id="sound"> Sounds, and say the name out loud</label>
   <section>
@@ -90,7 +90,11 @@
     <p id="add-note" role="status"></p>
     <ul id="own" class="grid"></ul>
   </section>
-  <div id="groups"></div>
+  <section>
+    <div class="group-head"><h3>Packs</h3><button id="all-on" class="plain">Turn all on</button></div>
+    <p class="hint">Open a pack to leave out single pictures.</p>
+    <ul id="packs"></ul>
+  </section>
 </section>
 
 <script type="module" src="js/app.js"></script>

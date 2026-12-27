@@ -1,4 +1,4 @@
-import { DECK } from "./deck.js";
+import { DECK, START_OFF } from "./deck.js";
 import { Dealer, Tilt, Timer, Touches, screenUp, shuffled } from "./logic.js";
 import { allPhotos, deletePhoto, loadSettings, savePhoto, saveSettings, shrink } from "./store.js";
 import { say, tunes, unlock } from "./sound.js";
@@ -11,6 +11,10 @@ const HOLD_TO_STOP_MS = 2000; // as long as #stop.holding in style.css
 
 const settings = loadSettings();
 const off = new Set(settings.off);
+for (const pack of START_OFF.filter((name) => !settings.met.includes(name))) {
+  for (const p of DECK) if (p.group === pack) off.add(p.id);
+  settings.met.push(pack); // only the first time: after that it's as the family left it
+}
 const dealer = new Dealer();
 let own = []; // the family's photos, shaped like DECK's entries
 
@@ -40,7 +44,8 @@ function el(tag, props = {}, ...children) {
 function drawHome() {
   const pictures = inPlay();
   $("play").disabled = !pictures.length;
-  $("play-note").textContent = pictures.length ? "" : "Every picture is turned off. Choose some to play.";
+  $("play-note").textContent = pictures.length ? "" : "Every pack is turned off. Choose one to play.";
+  $("packs-on").textContent = `${packs.filter(howManyOn).length} of ${packs.length} packs on`;
   $("parade").replaceChildren(...shuffled(pictures).slice(0, 4).map((p) => el("img", { src: p.src, alt: "" })));
 }
 
@@ -293,44 +298,77 @@ function toggleTile(p) {
   button.style.background = p.card;
   const draw = () => button.setAttribute("aria-pressed", String(!off.has(p.id)));
   button.addEventListener("click", () => {
-    off.has(p.id) ? off.delete(p.id) : off.add(p.id);
+    setPictures([p], off.has(p.id));
     save();
     draw();
-    drawGroupButtons();
+    for (const pack of packs) pack.draw();
   });
+  button.redraw = draw;
   draw();
   return button;
 }
 
-const groupNames = [...new Set(DECK.map((p) => p.group))];
-const groupButtons = new Map();
+const packs = [...new Set(DECK.map((p) => p.group))].map((name) => ({ name, pictures: DECK.filter((p) => p.group === name) }));
+const howManyOn = (pack) => pack.pictures.filter((p) => !off.has(p.id)).length;
 
-function drawGroupButtons() {
-  for (const [name, button] of groupButtons) {
-    const anyOn = DECK.some((p) => p.group === name && !off.has(p.id));
-    button.textContent = anyOn ? "Turn all off" : "Turn all on";
-  }
+function setPictures(pictures, on) {
+  for (const p of pictures) on ? off.delete(p.id) : off.add(p.id);
 }
 
-function drawGroups() {
-  $("groups").replaceChildren(...groupNames.map((name) => {
-    const pictures = DECK.filter((p) => p.group === name);
-    const button = el("button", { className: "plain", type: "button" });
-    button.setAttribute("aria-describedby", `group-${groupNames.indexOf(name)}`);
-    groupButtons.set(name, button);
-    button.addEventListener("click", () => {
-      const anyOn = pictures.some((p) => !off.has(p.id));
-      for (const p of pictures) anyOn ? off.add(p.id) : off.delete(p.id);
-      save();
-      drawGroups();
-      groupButtons.get(name).focus();
+function packCard(pack) {
+  const { name, pictures } = pack;
+  const cover = el("span", { className: "cover" }, ...pictures.slice(0, 3).map((p) => el("img", { src: p.src, alt: "" })));
+  cover.style.background = CARDS[packs.indexOf(pack) % CARDS.length];
+  const count = el("span", { className: "pack-count" });
+  const button = el("button", { className: "pack-switch", type: "button" },
+    cover, el("span", { className: "pack-name", textContent: name }), count, el("span", { className: "light" }));
+  button.setAttribute("role", "checkbox");
+  pack.draw = () => {
+    const on = howManyOn(pack);
+    button.setAttribute("aria-checked", on === 0 ? "false" : on === pictures.length ? "true" : "mixed");
+    count.textContent = on === 0 ? "Off" : on === pictures.length ? `${on} pictures` : `${on} of ${pictures.length} pictures`;
+  };
+  button.addEventListener("click", () => {
+    setPictures(pictures, !howManyOn(pack));
+    changed();
+  });
+
+  const inside = el("div", { className: "pack-inside" });
+  const details = el("details", {}, el("summary", { textContent: "See the pictures" }), inside);
+  const tiles = () => {
+    const only = el("button", { className: "go small only", type: "button", textContent: "Play only this pack" });
+    only.addEventListener("click", () => {
+      setPictures(everything(), false);
+      setPictures(pictures, true);
+      changed();
+      getReady();
     });
-    return el("section", {},
-      el("div", { className: "group-head" }, el("h3", { textContent: name, id: `group-${groupNames.indexOf(name)}` }), button),
-      el("ul", { className: "grid" }, ...pictures.map((p) => el("li", {}, toggleTile(p)))));
-  }));
-  drawGroupButtons();
+    inside.replaceChildren(only, el("ul", { className: "grid" }, ...pictures.map((p) => el("li", {}, toggleTile(p)))));
+  };
+  pack.redrawInside = () => details.open && tiles();
+  details.addEventListener("toggle", () => details.open && tiles());
+  return el("li", { className: "pack" }, button, details);
 }
+
+/** After anything is turned on or off: remember it, and show it everywhere on the screen. */
+function changed() {
+  save();
+  for (const pack of packs) {
+    pack.draw();
+    pack.redrawInside();
+  }
+  for (const button of $("own").querySelectorAll(".tile")) button.redraw();
+}
+
+function drawPacks() {
+  $("packs").replaceChildren(...packs.map(packCard));
+  for (const pack of packs) pack.draw();
+}
+
+$("all-on").addEventListener("click", () => {
+  setPictures(everything(), true);
+  changed();
+});
 
 const asPicture = ({ id, name, blob }, i) =>
   ({ id, name, blob, photo: true, src: URL.createObjectURL(blob), card: CARDS[i % CARDS.length] });
@@ -396,7 +434,7 @@ for (const [id, key] of [["show-names", "names"], ["sound", "sound"]]) {
 
 $("open-pictures").addEventListener("click", () => {
   drawOwn();
-  drawGroups();
+  drawPacks();
   show("pictures");
 });
 

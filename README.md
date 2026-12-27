@@ -3,12 +3,13 @@
 A forehead guessing game for kids who can't read yet: the cards are pictures, not words. One player holds the phone on
 their forehead, everyone else acts out or describes the picture, and they guess who it is.
 
-- **69 Disney characters** to start with (plus Bluey, Bingo and a little Star Wars), as pixel-art stickers.
-- **Your own photos** too: Choose pictures → Add photos. They stay on that phone and are never uploaded.
+- **Over 160 characters in packs** to turn on and off: Mickey & Friends, Toy Story, Frozen, Princesses,
+  Star Wars, Bluey and more. *Villains* and *A Little Spooky* start turned off.
+- **Your own photos** too: Choose packs → Add photos. They stay on that phone and are never uploaded.
 - **Look down at the floor** for got it, **up at the ceiling** to skip. Or choose **A grown-up taps** to turn
   nodding off and use buttons. The thresholds are at the top of `js/logic.js`.
 - 1 minute, 2 minutes, or 10 pictures with no clock.
-- Turn off any picture, or a whole group, that's scary or unfamiliar.
+- Play a single pack, or leave out any picture that's scary or unfamiliar.
 - After each answer it shows the character and says the name. Stopping a game takes a long press.
 
 It's a web page, so there's no app store: open it on a phone and use **Add to Home Screen**. After the
@@ -38,7 +39,7 @@ npm test    # the rules, and that every file needed offline exists
 
 The art comes from the [LightningLane-Live-LED](https://github.com/jc214809/LightningLane-Live-LED) board's
 sprites and the charts in its `docs/references`. With that repo checked out next to this one, add a line to
-`DECK` in `tools/build_deck.py` and run it (it needs Pillow and Node).
+a pack in `PACKS` in `tools/build_deck.py` and run it (it needs Pillow and Node).
 
-The characters belong to Disney and the charts to the fans who drew them, so this is for playing at home,
+The characters belong to Disney and their other owners, and the charts to the fans who drew them, so this is for playing at home,
 not for selling or an app store. The font is Lilita One (`fonts/OFL.txt`).

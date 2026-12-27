@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { Dealer, Tilt, Timer, Touches, screenUp } from "../js/logic.js";
-import { DECK } from "../js/deck.js";
+import { DECK, START_OFF } from "../js/deck.js";
 
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
 
@@ -92,4 +92,10 @@ test("everything the app loads is saved for offline", () => {
   for (const m of readFileSync(new URL("js/app.js", root), "utf8").matchAll(/from "\.\/(.+?)"/g)) {
     assert.ok(shell.includes(`js/${m[1]}`), m[1]);
   }
+});
+
+test("packs that start off are real packs, and not all of them", () => {
+  const packs = new Set(DECK.map((p) => p.group));
+  assert.ok(START_OFF.length && START_OFF.length < packs.size);
+  for (const pack of START_OFF) assert.ok(packs.has(pack), pack);
 });

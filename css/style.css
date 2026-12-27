@@ -119,7 +119,27 @@ h1 span { display: block; color: var(--ink); }
 #pictures { background: #e6f5ff; }
 #pictures > * { max-width: 900px; margin-inline: auto; }
 #pictures header { display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 2; background: #e6f5ff; padding: 8px 0; }
-#pictures section, #groups > section { margin-top: 26px; }
+#pictures section { margin-top: 26px; }
+#packs-on { margin-top: -14px; }
+#packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; align-items: start; }
+.pack { background: #fff; border-radius: 22px; overflow: hidden; }
+.pack:has(details[open]) { grid-column: 1 / -1; }
+.pack-switch { display: grid; grid-template: "cover name light" auto "cover count light" auto / auto 1fr auto; column-gap: 14px; align-items: center; width: 100%; min-height: 92px; padding: 8px 16px 8px 8px; border-radius: 0; text-align: left; line-height: 1.1; }
+.pack-switch:active { transform: none; }
+.pack-switch:focus-visible { outline-offset: -5px; border-radius: 22px; }
+.cover { grid-area: cover; display: flex; align-items: center; justify-content: center; width: 116px; height: 76px; border-radius: 16px; }
+.cover img { width: 46px; height: 60px; object-fit: contain; margin: 0 -5px; }
+.pack-name { grid-area: name; align-self: end; }
+.pack-count { grid-area: count; align-self: start; font: 600 15px/1.3 ui-rounded, system-ui, sans-serif; margin-top: 4px; }
+.light { grid-area: light; width: 56px; height: 34px; border-radius: 17px; background: #c3cbdd; position: relative; }
+.light::after { content: ""; position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: translate .15s; }
+[aria-checked="true"] .light, [aria-checked="mixed"] .light { background: #14855a; }
+[aria-checked="true"] .light::after, [aria-checked="mixed"] .light::after { translate: 22px; }
+[aria-checked="false"] .cover { background: #e3e8f2 !important; }
+[aria-checked="false"] .cover img { filter: grayscale(1); opacity: .5; }
+.pack summary { min-height: 44px; padding: 10px 16px; font-weight: 700; cursor: pointer; border-top: 2px solid #e6f5ff; }
+.pack-inside { padding: 4px 12px 14px; }
+.pack-inside .only { margin-bottom: 12px; font-size: 17px; }
 .hint { margin-bottom: 8px; }
 .switch { display: flex; align-items: center; gap: 12px; min-height: 46px; font-weight: 700; }
 .switch input { width: 26px; height: 26px; accent-color: var(--ink); flex: none; }

@@ -1,6 +1,6 @@
 // Keeps the whole game on the phone so it plays with no signal: answers from the saved copy, and
 // fetches a fresh one behind it for next time.
-const CACHE = "headsup-3";
+const CACHE = "headsup-4";
 const SHELL = [
   "./", "index.html", "css/style.css", "manifest.webmanifest", "fonts/lilita-one.woff2",
   "js/app.js", "js/deck.js", "js/logic.js", "js/store.js", "js/sound.js",
