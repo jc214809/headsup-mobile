@@ -5,7 +5,8 @@ their forehead, everyone else acts out or describes the picture, and they guess 
 
 - **69 Disney characters** to start with (plus Bluey, Bingo and a little Star Wars), as pixel-art stickers.
 - **Your own photos** too: Choose pictures → Add photos. They stay on that phone and are never uploaded.
-- **Nod down** for got it, **tip back** to skip. Or a grown-up taps the buttons.
+- **Look down at the floor** for got it, **up at the ceiling** to skip. Or choose **A grown-up taps** to turn
+  nodding off and use buttons. The thresholds are at the top of `js/logic.js`.
 - 1 minute, 2 minutes, or 10 pictures with no clock.
 - Turn off any picture, or a whole group, that's scary or unfamiliar.
 - After each answer it shows the character and says the name. Stopping a game takes a long press.
@@ -31,6 +32,7 @@ npm test    # the rules, and that every file needed offline exists
 | `js/sound.js` | Tunes and the spoken names |
 | `sw.js` | Offline copy. A phone shows a change the second time it's opened |
 | `tools/build_deck.py` | Makes `pics/` and `js/deck.js` |
+| `tools/build_icons.cjs` | Makes the home-screen icons from `icons/icon.svg` |
 
 ### Adding a character
 

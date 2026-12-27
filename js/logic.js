@@ -7,39 +7,56 @@ export function screenUp(beta, gamma) {
   return Math.cos(beta * rad) * Math.cos(gamma * rad);
 }
 
-const UPRIGHT = 0.4; // closer to 0 than this is back on the forehead
-const TIPPED = 0.7; // past this (about 45 degrees) is a nod
-const HOLD_MS = 120; // for this long, so a wobble isn't an answer
+// Set for toddlers, who wobble, look round and let the phone droop: only a big, held tilt is an answer.
+const UPRIGHT = 0.4; // closer to 0 than this is back on the forehead...
+const UPRIGHT_MS = 400; // ...and it has to stay there this long before the next answer
+const TIPPED = { got: 0.8, skip: 0.87 }; // about 55 degrees down, 60 back
+const HOLD_MS = { got: 400, skip: 700 }; // tipping back happens by accident more, so it takes longer
 
 /** Turns tilt readings into answers: "got" for a nod down, "skip" for a tip back. One answer per nod:
- *  the phone has to come back upright before the next. */
+ *  the phone has to come back upright, and settle, before the next. */
 export class Tilt {
   armed = false;
-  #way = null;
+  #pose = null; // "upright", "got", "skip", or null for anywhere between
   #since = 0;
 
   read(up, now) {
-    if (Math.abs(up) < UPRIGHT) {
-      this.armed = true;
-      this.#way = null;
-      return null;
-    }
-    const way = up <= -TIPPED ? "got" : up >= TIPPED ? "skip" : null;
-    if (!this.armed || !way) {
-      this.#way = null;
-      return null;
-    }
-    if (way !== this.#way) {
-      this.#way = way;
+    const pose = Math.abs(up) < UPRIGHT ? "upright"
+      : up <= -TIPPED.got ? "got" : up >= TIPPED.skip ? "skip" : null;
+    if (pose !== this.#pose) {
+      this.#pose = pose;
       this.#since = now;
-      return null;
     }
-    if (now - this.#since < HOLD_MS) return null;
+    const held = now - this.#since;
+    if (pose === "upright" && held >= UPRIGHT_MS) this.armed = true;
+    if (!this.armed || !(held >= HOLD_MS[pose])) return null;
     this.armed = false;
-    this.#way = null;
-    return way;
+    return pose;
   }
 }
+
+/** Tells a real tap or hold from a hand gripping the phone: it has to be the only finger on the
+ *  screen from start to end. */
+export class Touches {
+  #down = new Map(); // finger: {at, alone}
+  down(finger, now) {
+    for (const f of this.#down.values()) f.alone = false;
+    this.#down.set(finger, { at: now, alone: this.#down.size === 0 });
+  }
+  alone(finger) {
+    return this.#down.get(finger)?.alone ?? false;
+  }
+  /** Lifts a finger. True if it was a quick tap on its own. */
+  up(finger, now) {
+    const f = this.#down.get(finger);
+    this.#down.delete(finger);
+    return Boolean(f?.alone && now - f.at < TAP_MS);
+  }
+  clear() {
+    this.#down.clear();
+  }
+}
+const TAP_MS = 500;
 
 export function shuffled(list, random = Math.random) {
   const out = [...list];

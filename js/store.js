@@ -1,6 +1,6 @@
 // What this phone remembers: choices in localStorage, the family's own photos in IndexedDB.
 
-const DEFAULTS = { length: "60", names: true, sound: true, off: [] };
+const DEFAULTS = { length: "60", names: true, nod: true, sound: true, off: [] };
 
 export function loadSettings() {
   try {

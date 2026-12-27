@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Square and solid to the edges: iPhones round the corners themselves. After a change, run tools/build_icons.cjs. -->
+  <rect width="512" height="512" fill="#37b6ff"/>
+  <circle cx="256" cy="338" r="190" fill="#ffd9b8"/>
+  <g fill="#1d2350">
+    <circle cx="186" cy="350" r="20"/><circle cx="326" cy="350" r="20"/>
+    <rect x="70" y="82" width="372" height="222" rx="38"/>
+  </g>
+  <path d="M190 404q66 62 132 0" fill="none" stroke="#1d2350" stroke-width="20" stroke-linecap="round"/>
+  <rect x="92" y="104" width="328" height="178" rx="19" fill="#ffcf33"/>
+  <g fill="#1d2350">
+    <circle cx="256" cy="215" r="50"/><circle cx="207" cy="156" r="32"/><circle cx="305" cy="156" r="32"/>
+  </g>
+</svg>

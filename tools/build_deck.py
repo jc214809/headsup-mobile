@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Build the picture deck (pics/*.png, pics/list.json, js/deck.js, icons/) from the pixel art in the
+Build the picture deck (pics/*.png, pics/list.json, js/deck.js) from the pixel art in the
 LightningLane-Live-LED repo: its board sprites, and the charts in its docs/references read with its
 own analyze_reference tool. Needs Pillow and Node.
 
@@ -244,13 +244,6 @@ def main():
         last = card_for(cells, last)
         used[last] += 1
         deck.append({"id": slug, "name": name, "group": group, "src": f"pics/{slug}.png", "card": last})
-        if name == "Mickey Mouse":
-            for px in (180, 192, 512):
-                icon = Image.new("RGB", (px, px), CARDS[0])
-                art = im.copy()
-                art.thumbnail((int(px * .7), int(px * .7)))
-                icon.paste(art, ((px - art.width) // 2, (px - art.height) // 2), art)
-                icon.save(os.path.join(ROOT, "icons", f"icon-{px}.png"), optimize=True)
     keep = {d["id"] + ".png" for d in deck} | {"list.json"}
     for old in set(os.listdir(os.path.join(ROOT, "pics"))) - keep:
         print("no longer in the deck, delete by hand:", old)

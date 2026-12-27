@@ -1,5 +1,5 @@
 import { DECK } from "./deck.js";
-import { Dealer, Tilt, Timer, screenUp, shuffled } from "./logic.js";
+import { Dealer, Tilt, Timer, Touches, screenUp, shuffled } from "./logic.js";
 import { allPhotos, deletePhoto, loadSettings, savePhoto, saveSettings, shrink } from "./store.js";
 import { say, tunes, unlock } from "./sound.js";
 
@@ -7,7 +7,7 @@ const $ = (id) => document.getElementById(id);
 const CARDS = ["#ffcf33", "#ff7a5c", "#37b6ff", "#3ecf8e", "#ff8fc4", "#9b7bff"];
 const ANSWER_MS = 1100;
 const CARDS_A_GAME = 10;
-const HOLD_TO_STOP_MS = 800;
+const HOLD_TO_STOP_MS = 2000; // as long as #stop.holding in style.css
 
 const settings = loadSettings();
 const off = new Set(settings.off);
@@ -57,6 +57,7 @@ for (const radio of document.querySelectorAll("[name=length]")) {
 let tilt = new Tilt();
 let tiltWorks = false; // true once the phone has really sent a reading
 let onTilt = null;
+const nodding = () => settings.nod && tiltWorks;
 
 function readTilt(event) {
   if (event.beta === null || event.gamma === null) return;
@@ -96,9 +97,20 @@ let step = 0; // goes up whenever the player moves on, so an old countdown or an
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 function drawReady() {
-  $("ready-how").textContent = tiltWorks
-    ? "Everyone else acts out the picture. Nod down when you guess it, tip back to skip."
-    : "Everyone else acts out the picture. A grown-up taps Got it or Skip.";
+  $("ready-how").textContent = nodding()
+    ? "Everyone else acts out the picture. Look right down at the floor when you guess it, or up at the ceiling to skip."
+    : settings.nod
+      ? "This phone isn't sharing its tilt, so a grown-up taps Got it or Skip."
+      : "Everyone else acts out the picture. A grown-up taps Got it or Skip.";
+}
+
+for (const radio of document.querySelectorAll("[name=nod]")) {
+  radio.checked = (radio.value === "yes") === settings.nod;
+  radio.addEventListener("change", () => {
+    settings.nod = radio.value === "yes";
+    save();
+    drawReady();
+  });
 }
 
 async function getReady() {
@@ -138,7 +150,10 @@ function startGame() {
   const byCards = settings.length === "cards";
   game = { results: [], byCards, timer: byCards ? null : new Timer(Number(settings.length) * 1000), busy: false };
   tilt = new Tilt();
-  onTilt = (answer) => answer && answerWith(answer);
+  touches.clear();
+  // Nodding hides the buttons: they sit where the player's hands do.
+  $("got").hidden = $("skip").hidden = nodding();
+  onTilt = nodding() ? (answer) => answer && answerWith(answer) : null;
   $("card-name").hidden = !settings.names;
   show("game");
   game.timer?.run(performance.now());
@@ -216,23 +231,38 @@ function finish() {
   show("done");
 }
 
-$("got").addEventListener("click", () => answerWith("got"));
-$("skip").addEventListener("click", () => answerWith("skip"));
+// A hand gripping the phone rests on the glass, so watch every finger, and count only a tap on its own.
+const touches = new Touches();
+let realTap = false;
+addEventListener("pointerdown", (e) => {
+  touches.down(e.pointerId, performance.now());
+  if (holding && !touches.alone(holding.finger)) letGo();
+}, true);
+addEventListener("pointerup", (e) => (realTap = touches.up(e.pointerId, performance.now())), true);
+addEventListener("pointercancel", (e) => touches.up(e.pointerId, performance.now()), true);
+for (const id of ["got", "skip"]) {
+  $(id).addEventListener("click", (e) => (realTap || e.detail === 0) && answerWith(id)); // detail 0: a keyboard
+}
 $("card").addEventListener("contextmenu", (e) => e.preventDefault());
 
 // Stopping takes a hold, so a small finger can't end the game. A keyboard or screen reader just presses it.
 let holding = null;
 const letGo = () => {
-  clearTimeout(holding);
+  clearTimeout(holding?.timer);
+  holding = null;
   $("stop").classList.remove("holding");
 };
-$("stop").addEventListener("pointerdown", () => {
+$("stop").addEventListener("pointerdown", (e) => {
   letGo();
+  if (!touches.alone(e.pointerId)) return;
   $("stop").classList.add("holding");
-  holding = setTimeout(() => {
-    letGo();
-    if (game) finish();
-  }, HOLD_TO_STOP_MS);
+  holding = {
+    finger: e.pointerId,
+    timer: setTimeout(() => {
+      letGo();
+      if (game) finish();
+    }, HOLD_TO_STOP_MS),
+  };
 });
 for (const type of ["pointerup", "pointerleave", "pointercancel"]) $("stop").addEventListener(type, letGo);
 $("stop").addEventListener("contextmenu", (e) => e.preventDefault());

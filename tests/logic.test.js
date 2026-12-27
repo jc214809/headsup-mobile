@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { Dealer, Tilt, Timer, screenUp } from "../js/logic.js";
+import { Dealer, Tilt, Timer, Touches, screenUp } from "../js/logic.js";
 import { DECK } from "../js/deck.js";
 
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
@@ -16,24 +16,37 @@ test("the screen's tilt reads the same held upright or sideways", () => {
   assert.ok(screenUp(180, 30) < -0.7); // sideways, nodded down
 });
 
-test("a nod down is got, a tip back is skip, and each counts once", () => {
+/** Feeds readings every 50 ms, as a phone does: [screen up, ms held] each. Returns the answers. */
+function play(...poses) {
   const tilt = new Tilt();
-  tilt.read(0, 0);
-  assert.equal(tilt.read(-0.9, 100), null); // not held yet
-  assert.equal(tilt.read(-0.9, 250), "got");
-  assert.equal(tilt.read(-0.9, 900), null); // still down
-  tilt.read(0.1, 1000);
-  tilt.read(0.9, 1100);
-  assert.equal(tilt.read(0.9, 1250), "skip");
+  const out = [];
+  let now = 0;
+  for (const [up, ms] of poses) for (const end = now + ms; now < end; now += 50) out.push(tilt.read(up, now));
+  return out.filter(Boolean);
+}
+
+test("a held nod down is got, a held tip back is skip, and each counts once", () => {
+  assert.deepEqual(play([0, 600], [-0.95, 3000], [0, 600], [0.95, 3000]), ["got", "skip"]);
 });
 
-test("nothing counts before the phone has been upright, nor on a wobble", () => {
-  const tilt = new Tilt();
-  for (const now of [0, 200, 400]) assert.equal(tilt.read(0.95, now), null); // picked up off a table
-  tilt.read(0, 500);
-  tilt.read(-0.8, 520);
-  tilt.read(-0.1, 560);
-  assert.equal(tilt.read(-0.8, 700), null);
+test("a toddler's wobbles aren't answers", () => {
+  assert.deepEqual(play([0.95, 2000]), []); // picked up off a table
+  assert.deepEqual(play([0, 600], [-0.95, 250], [0, 600], [0.95, 500], [0, 600]), []); // quick bobs
+  assert.deepEqual(play([0, 600], [-0.7, 3000], [0.7, 3000]), []); // drooping, about 45 degrees
+  assert.deepEqual(play([0, 600], [-0.95, 600], [0, 150], [-0.95, 900]), ["got"]); // one shaky nod
+});
+
+test("only a quick tap by the only finger counts", () => {
+  const t = new Touches();
+  t.down(1, 0);
+  assert.equal(t.up(1, 100), true);
+  t.down(1, 200);
+  assert.equal(t.up(1, 1200), false); // a resting thumb
+  t.down(1, 2000); // gripping...
+  t.down(2, 2100); // ...while another finger touches
+  assert.equal(t.alone(1), false);
+  assert.equal(t.up(2, 2200), false);
+  assert.equal(t.up(1, 2250), false);
 });
 
 test("every picture is dealt once before any repeats, and never twice in a row", () => {

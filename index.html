@@ -45,6 +45,11 @@
     <path d="M110 52l6 14 15 1-11 10 3 15-13-8-13 8 3-15-11-10 15-1z" fill="#fff"/>
   </svg>
   <h2 id="ready-title">Phone on your forehead!</h2>
+  <fieldset class="length">
+    <legend>How do you answer?</legend>
+    <label><input type="radio" name="nod" value="yes"><span>Nodding</span></label>
+    <label><input type="radio" name="nod" value="no"><span>A grown-up taps</span></label>
+  </fieldset>
   <p id="ready-how"></p>
   <button id="start" class="big go">Start</button>
 </section>
@@ -53,7 +58,7 @@
 
 <section id="game" class="screen" hidden>
   <div id="time" aria-hidden="true"><div id="time-left"></div></div>
-  <button id="stop" class="corner">Hold to stop</button>
+  <button id="stop">Hold to stop</button>
   <img id="card" alt="">
   <p id="card-name"></p>
   <button id="skip" class="side">Skip</button>
