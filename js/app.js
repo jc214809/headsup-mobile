@@ -32,6 +32,13 @@ function show(id) {
   for (const screen of document.querySelectorAll(".screen")) screen.hidden = screen.id !== id;
   scrollTo(0, 0);
   if (id === "home") drawHome();
+  paintBehind();
+}
+
+/** Paints the page behind in the colour on show, so nothing else peeks out while the phone turns. */
+function paintBehind() {
+  const front = !$("answer").hidden ? $("answer") : document.querySelector(".screen:not([hidden])");
+  document.body.style.background = front.id === "home" ? "" : getComputedStyle(front).backgroundColor;
 }
 
 function el(tag, props = {}, ...children) {
@@ -182,6 +189,7 @@ function nextCard() {
   img.classList.add("in");
   $("card-name").textContent = name;
   $("game").style.background = card;
+  paintBehind();
 }
 
 function tickGame() {
@@ -204,6 +212,7 @@ async function answerWith(answer) {
   $("answer").className = answer;
   $("answer").replaceChildren(el("img", { src: game.card.src, alt: "" }), got ? "Yes!" : "Next one!", el("small", { textContent: game.card.name }));
   $("answer").hidden = false;
+  paintBehind();
   play(answer);
   navigator.vibrate?.(got ? [60, 40, 60] : 40);
   if (settings.sound) say(got && game.card.name ? `Yes! ${game.card.name}!` : game.card.name);
