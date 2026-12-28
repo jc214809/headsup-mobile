@@ -232,16 +232,19 @@ function leaveGame() {
 }
 
 function finish() {
-  const { results } = game;
+  const { results, card } = game;
   leaveGame();
   const got = results.filter((r) => r.got).length;
   $("done-title").textContent = got ? `You got ${got}!` : "Good playing!";
-  const seen = new Map(); // a small deck comes round again: show each picture once, as its best
-  for (const r of results) if (!seen.get(r.picture)) seen.set(r.picture, r.got);
-  const tiles = [...seen].sort((a, b) => b[1] - a[1]).map(([p, was]) =>
-    el("li", { className: was ? "" : "skipped" },
-      el("div", { className: "tile" }, el("img", { src: p.src, alt: was ? "" : "Skipped" }), p.name)));
-  $("done-list").replaceChildren(...tiles);
+  // The picture still up when the time ran out was missed too.
+  if (card && results.at(-1)?.picture !== card) results.push({ picture: card, got: false });
+  const right = new Set(results.filter((r) => r.got).map((r) => r.picture)); // each picture once, as its best
+  const missed = new Set(results.map((r) => r.picture).filter((p) => !right.has(p)));
+  const tiles = (pictures) => [...pictures].map((p) =>
+    el("li", {}, el("div", { className: "tile" }, el("img", { src: p.src, alt: "" }), p.name)));
+  $("done-got").replaceChildren(...tiles(right));
+  $("done-missed").replaceChildren(...tiles(missed));
+  $("done-missed-title").hidden = !missed.size;
   play("done");
   show("done");
 }

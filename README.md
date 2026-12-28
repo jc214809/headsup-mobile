@@ -10,6 +10,7 @@ their forehead, everyone else acts out or describes the picture, and they guess 
   nodding off and use buttons. The thresholds are at the top of `js/logic.js`.
 - 1 minute, 2 minutes, or 10 pictures with no clock.
 - Play a single pack, or leave out any picture that's scary or unfamiliar.
+- The end screen shows the ones you got, then the ones you missed.
 - After each answer it shows the character and says the name. Stopping a game takes a long press.
 
 It's a web page, so there's no app store: open it on a phone and use **Add to Home Screen**. After the
