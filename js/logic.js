@@ -10,9 +10,9 @@ export function screenUp(beta, gamma) {
 // Set for toddlers: a small neck doesn't bend far or hold still, but it does wobble, look round and droop.
 const UPRIGHT = { down: 0.35, back: 0.5 }; // back on the forehead (which leans back about 20 to 30 degrees)...
 const UPRIGHT_MS = 250; // ...and it has to stay there this long before the next answer
-const TIPPED = { got: 0.6, skip: 0.75 }; // about 37 degrees down, 49 back
+const TIPPED = { got: 0.6, skip: 0.64 }; // about 37 degrees down, 40 back
 const SLACK = 0.1; // a nod that wobbles back this little is still the same nod
-const HOLD_MS = { got: 200, skip: 400 }; // tipping back happens by accident more, so it takes longer
+const HOLD_MS = { got: 200, skip: 250 }; // tipping back happens by accident more, so it takes a little longer
 
 /** Turns tilt readings into answers: "got" for a nod down, "skip" for a tip back. One answer per nod:
  *  the phone has to come back upright, and settle, before the next. */

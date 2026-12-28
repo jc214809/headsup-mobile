@@ -31,8 +31,8 @@ test("a held nod down is got, a held tip back is skip, and each counts once", ()
 
 test("a toddler's wobbles aren't answers", () => {
   assert.deepEqual(play([0.95, 2000]), []); // picked up off a table
-  assert.deepEqual(play([0, 600], [-0.95, 150], [0, 600], [0.95, 300], [0, 600]), []); // quick bobs
-  assert.deepEqual(play([0, 600], [-0.45, 3000], [0.6, 3000]), []); // drooping, about 27 degrees; leaning back, 37
+  assert.deepEqual(play([0, 600], [-0.95, 150], [0, 600], [0.95, 200], [0, 600]), []); // quick bobs
+  assert.deepEqual(play([0, 600], [-0.45, 3000], [0.55, 3000]), []); // drooping, about 27 degrees; leaning back, 33
   assert.deepEqual(play([0, 600], [-0.95, 600], [0, 150], [-0.95, 900]), ["got"]); // one shaky nod
 });
 
@@ -41,7 +41,9 @@ test("a small nod is enough, even a shaky one from a forehead that leans back", 
   assert.deepEqual(play([0, 400], nod, [0, 400], nod), ["got", "got"]);
   assert.deepEqual(play([0.45, 400], nod, [0.45, 400], nod), ["got", "got"]);
   assert.deepEqual(play([0, 400], [-0.62, 100], [-0.55, 100], [-0.62, 100]), ["got"]);
-  assert.deepEqual(play([0, 400], [0.8, 500]), ["skip"]);
+  const tip = [0.68, 350]; // about 43 degrees back
+  assert.deepEqual(play([0, 400], tip, [0.45, 400], tip), ["skip", "skip"]);
+  assert.deepEqual(play([0, 400], [0.66, 150], [0.58, 100], [0.66, 100]), ["skip"]);
 });
 
 test("only a quick tap by the only finger counts", () => {
