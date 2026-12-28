@@ -295,6 +295,15 @@ PACKS = {
 }
 # The packs drawn from scratch come first: any toddler knows a lion, whatever films they have seen.
 PACKS = {pack: [(name, f"drawn:{pack}/{name}") for name in pics] for pack, pics in drawn.DRAWN.items()} | PACKS
+# Packs picked from the ones above, by id. No villains or spooky ones: a pack that's on mustn't let them in.
+MIXES = {
+    "90s Cartoons": [
+        "max", "genie", "simba", "roxanne", "aladdin", "jasmine", "launchpad-mcquack", "timon", "rafiki", "mufasa",
+        "belle", "beast", "lumiere", "cogsworth", "mrs--potts", "chip-the-teacup", "mulan", "li-shang", "hercules",
+        "megara", "pocahontas", "john-smith", "esmeralda", "phoebus", "woody", "buzz-lightyear", "rex", "hamm",
+        "slinky-dog", "mr--potato-head", "bo-peep", "alien",
+    ],
+}
 START_OFF = {"Villains & Spooky"}  # packs a grown-up turns on
 # Sheets whose README row gives each character's box: "short name:start of the character's name".
 SHEETS = {
@@ -469,17 +478,22 @@ def main():
         last = card_for(cells, last)
         used[last] += 1
         deck.append({"id": slug, "name": name, "group": group, "src": f"pics/{slug}.png", "card": last})
-    keep = {d["id"] + ".png" for d in deck} | {"list.json"}
+    by_id = {d["id"]: d for d in deck}
+    pics = [d["src"] for d in deck]
+    first = next(i for i, d in enumerate(deck) if d["group"] not in drawn.DRAWN)
+    deck[first:first] = [by_id[i] | {"id": f"{pack.split()[0].lower()}-{i}", "group": pack, "copy": i}
+                         for pack, ids in MIXES.items() for i in ids]
+    keep = {os.path.basename(src) for src in pics} | {"list.json"}
     for old in set(os.listdir(os.path.join(ROOT, "pics"))) - keep:
         print("no longer in the deck, delete by hand:", old)
     with open(os.path.join(ROOT, "pics", "list.json"), "w", encoding="utf-8") as f:
-        json.dump([d["src"] for d in deck], f)
+        json.dump(pics, f)
     with open(os.path.join(ROOT, "js", "deck.js"), "w", encoding="utf-8") as f:
         f.write("// Made by tools/build_deck.py: change its PACKS, not this file.\nexport const DECK = [\n")
         f.writelines(f"  {json.dumps(d, ensure_ascii=False)},\n" for d in deck)
         f.write("];\n\n// Packs that wait for a grown-up to turn them on.\n")
         f.write(f"export const START_OFF = {json.dumps([p for p in PACKS if p in START_OFF])};\n")
-    print(len(deck), "pictures")
+    print(len(pics), "pictures")
 
 
 if __name__ == "__main__":

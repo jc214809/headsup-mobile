@@ -17,10 +17,17 @@ for (const pack of START_OFF.filter((name) => !settings.met.includes(name))) {
   settings.met.push(pack); // only the first time: after that it's as the family left it
 }
 const dealer = new Dealer();
+// A new pack picked from the others starts as the family left those: nothing turned off comes back.
+for (const { id, copy, group } of DECK) if (copy && !settings.met.includes(group) && off.has(copy)) off.add(id);
+for (const group of new Set(DECK.filter((p) => p.copy).map((p) => p.group))) {
+  if (!settings.met.includes(group)) settings.met.push(group);
+}
+
 let own = []; // the family's photos, shaped like DECK's entries
 
 const everything = () => [...own, ...DECK];
-const inPlay = () => everything().filter((p) => !off.has(p.id));
+/** The pictures turned on. One that's in two packs is there once. */
+const inPlay = () => [...new Map(everything().filter((p) => !off.has(p.id)).map((p) => [p.src, p])).values()];
 const play = (tune) => settings.sound && tunes[tune]();
 
 function save() {
@@ -311,10 +318,8 @@ function toggleTile(p) {
   button.style.background = p.card;
   const draw = () => button.setAttribute("aria-pressed", String(!off.has(p.id)));
   button.addEventListener("click", () => {
-    setPictures([p], off.has(p.id));
-    save();
-    draw();
-    for (const pack of packs) pack.draw();
+    setPictures(everything().filter((q) => q.src === p.src), off.has(p.id)); // in every pack it's in
+    changed();
   });
   button.redraw = draw;
   draw();

@@ -3,7 +3,7 @@
 A forehead guessing game for kids who can't read yet: the cards are pictures, not words. One player holds the phone on
 their forehead, everyone else acts out or describes the picture, and they guess who it is.
 
-- **Over 260 pictures in eleven packs** to turn on and off. Each holds at least 24, enough for a 2 minute
+- **Over 260 pictures in twelve packs** to turn on and off. Each holds at least 24, enough for a 2 minute
   game with no repeats. *Villains & Spooky* starts turned off.
 - **Your own photos** too: Choose packs → Add photos. They stay on that phone and are never uploaded.
 - **Look down** for got it, **up** to skip. Shaking the head does nothing. Or choose **A grown-up taps** to turn

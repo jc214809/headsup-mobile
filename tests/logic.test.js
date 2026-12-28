@@ -104,7 +104,10 @@ test("the timer stops while paused", () => {
 test("every picture in the deck is there, once, and saved for offline", () => {
   const root = new URL("../", import.meta.url);
   const list = JSON.parse(readFileSync(new URL("pics/list.json", root)));
-  assert.deepEqual(list, DECK.map((p) => p.src));
+  assert.deepEqual(new Set(list), new Set(DECK.map((p) => p.src)));
+  assert.equal(new Set(list).size, list.length);
+  const villains = new Set(DECK.filter((p) => START_OFF.includes(p.group)).map((p) => p.id));
+  assert.ok(!DECK.some((p) => villains.has(p.copy)));
   assert.equal(new Set(DECK.map((p) => p.id)).size, DECK.length);
   for (const p of DECK) assert.ok(existsSync(new URL(p.src, root)), p.src);
 });
