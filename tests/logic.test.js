@@ -1,50 +1,39 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { Dealer, Tilt, Timer, Touches, facing } from "../js/logic.js";
+import { Dealer, Tilt, Timer, Touches, leanOf } from "../js/logic.js";
 import { DECK, START_OFF } from "../js/deck.js";
 
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} is not ${b}`);
 
-const lean = (...angles) => facing(...angles).lean;
-
 test("the screen's lean reads the same held upright or sideways", () => {
-  close(lean(0, 0, 0), 90); // flat on a table
-  close(lean(0, 180, 0), -90); // face down
-  close(lean(0, 90, 0), 0); // upright, portrait
-  close(lean(0, 0, 90), 0); // upright, on either side
-  close(lean(0, 0, -90), 0);
-  close(lean(0, 130, 0), -40); // nodded down, portrait
-  close(lean(0, 180, 50), -40); // and sideways
-  close(lean(0, 50, 0), 40); // tipped back
-  close(lean(0, 0, 50), 40);
+  close(leanOf(0, 0), 90); // flat on a table
+  close(leanOf(180, 0), -90); // face down
+  close(leanOf(90, 0), 0); // upright, portrait
+  close(leanOf(0, 90), 0); // upright, on either side
+  close(leanOf(0, -90), 0);
+  close(leanOf(130, 0), -40); // nodded down, portrait
+  close(leanOf(180, 50), -40); // and sideways
+  close(leanOf(50, 0), 40); // tipped back
+  close(leanOf(0, 50), 40);
 });
 
-test("turning on the spot reads as the same turn, upright or sideways", () => {
-  for (const held of [[90, 0], [70, 0], [0, 80], [0, -80], [180, 80]]) {
-    const by = facing(30, ...held).turn - facing(10, ...held).turn;
-    close(((by % 360) + 360) % 360, 20);
-    close(facing(30, ...held).lean, facing(10, ...held).lean);
-  }
-});
-
-/** Feeds 60 readings a second, as a phone does: [lean, ms, turn] each, gliding there over 150 ms with a
- *  shaky hand. turn is a function of ms. Returns the answers. */
+/** Feeds 60 readings a second, as a phone does: [lean, ms] each, gliding there over 150 ms with a
+ *  shaky hand. Returns the answers. */
 function play(...poses) {
   const tilt = new Tilt();
   const out = [];
   let now = 0;
   let at = poses[0][0];
-  for (const [to, ms, turn = () => 0] of poses) {
+  for (const [to, ms] of poses) {
     const from = at;
     for (let t = 0; t < ms; t += 16, now += 16) {
       at = from + (to - from) * Math.min(1, t / 150);
-      out.push(tilt.read({ lean: at + 2 * Math.sin(now / 45), turn: turn(t) + 2 * Math.sin(now / 70) }, now));
+      out.push(tilt.read(at + 2 * Math.sin(now / 45), now));
     }
   }
   return out.filter(Boolean);
 }
-const shake = (width, everyMs) => (t) => 170 + width * Math.sin((t / everyMs) * 2 * Math.PI); // across 180, where it wraps
 
 test("nod down is got and tip back is skip, however the phone rests, and each counts once", () => {
   for (const rest of [-15, 0, 15, 30, 45]) {
@@ -64,20 +53,11 @@ test("a phone that slips further back can still answer", () => {
   assert.deepEqual(play([0, 1000], [45, 6000], [75, 500], [45, 600], [-40, 500]).slice(-2), ["skip", "got"]);
 });
 
-test("shaking the head no is a skip, slow or quick", () => {
-  for (const every of [450, 700, 1000]) {
-    assert.deepEqual(play([10, 1000], [10, every * 4, shake(20, every)], [10, 800], [-40, 500]), ["skip", "got"], `${every} ms`);
-  }
-});
-
 test("a toddler's wobbles aren't answers", () => {
   assert.deepEqual(play([80, 2000]), []); // picked up off a table
   assert.deepEqual(play([0, 800], [-70, 150], [0, 600], [70, 150], [0, 600]), []); // quick bobs
   assert.deepEqual(play([0, 800], [-25, 3000], [28, 3000]), []); // drooping, then leaning back
   assert.deepEqual(play([0, 800], [-70, 600], [0, 200], [-70, 900]), ["got"]); // one shaky nod
-  assert.deepEqual(play([0, 5000, shake(5, 500)]), []); // jiggling
-  assert.deepEqual(play([0, 6000, shake(45, 4000)]), []); // looking round the room
-  assert.deepEqual(play([0, 6000, (t) => t / 20]), []); // turning on the spot
 });
 
 test("only a quick tap by the only finger counts", () => {

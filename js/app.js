@@ -1,5 +1,5 @@
 import { DECK, START_OFF } from "./deck.js";
-import { Dealer, Tilt, Timer, Touches, facing, shuffled } from "./logic.js";
+import { Dealer, Tilt, Timer, Touches, leanOf, shuffled } from "./logic.js";
 import { allPhotos, deletePhoto, loadSettings, savePhoto, saveSettings, shrink } from "./store.js";
 import { say, tunes, unlock } from "./sound.js";
 
@@ -78,7 +78,7 @@ function readTilt(event) {
     tiltWorks = true;
     if (!$("ready").hidden) drawReady();
   }
-  const answer = tilt.read(facing(event.alpha, event.beta, event.gamma), performance.now());
+  const answer = tilt.read(leanOf(event.beta, event.gamma), performance.now());
   onTilt?.(answer);
 }
 
@@ -111,7 +111,7 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 function drawReady() {
   $("ready-how").textContent = nodding()
-    ? "Everyone else acts out the picture. Nod down when you guess it. To skip, look up or shake your head no."
+    ? "Everyone else acts out the picture. Look down when you guess it, or up to skip."
     : settings.nod
       ? "This phone isn't sharing its tilt, so a grown-up taps Got it or Skip."
       : "Everyone else acts out the picture. A grown-up taps Got it or Skip.";

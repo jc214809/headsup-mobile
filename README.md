@@ -6,7 +6,7 @@ their forehead, everyone else acts out or describes the picture, and they guess 
 - **Over 260 pictures in eleven packs** to turn on and off. Each holds at least 24, enough for a 2 minute
   game with no repeats. *Villains & Spooky* starts turned off.
 - **Your own photos** too: Choose packs → Add photos. They stay on that phone and are never uploaded.
-- **Nod down** for got it; **look up or shake your head** to skip. Or choose **A grown-up taps** to turn
+- **Look down** for got it, **up** to skip. Shaking the head does nothing. Or choose **A grown-up taps** to turn
   nodding off and use buttons. The thresholds are at the top of `js/logic.js`.
 - 1 minute, 2 minutes, or 10 pictures with no clock.
 - Play a single pack, or leave out any picture that's scary or unfamiliar.

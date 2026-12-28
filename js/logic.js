@@ -2,15 +2,10 @@
 
 const RAD = Math.PI / 180;
 
-/** Where the screen points, from a deviceorientation event's angles. The same whichever way round the
- *  phone is held. lean: degrees up from level: 90 at the ceiling, 0 upright on a forehead, -90 at the
- *  floor. turn: the compass way it faces, for a head shaking no (null if the phone has no compass angle). */
-export function facing(alpha, beta, gamma) {
-  const [a, b, g] = [alpha * RAD, beta * RAD, gamma * RAD];
-  const up = Math.cos(b) * Math.cos(g);
-  const x = Math.cos(a) * Math.sin(g) + Math.sin(a) * Math.sin(b) * Math.cos(g);
-  const y = Math.sin(a) * Math.sin(g) - Math.cos(a) * Math.sin(b) * Math.cos(g);
-  return { lean: Math.asin(Math.max(-1, Math.min(1, up))) / RAD, turn: alpha === null ? null : Math.atan2(y, x) / RAD };
+/** How many degrees back from upright the screen leans, from a deviceorientation event's angles: 90 at the
+ *  ceiling, 0 upright on a forehead, -90 at the floor. The same whichever way round the phone is held. */
+export function leanOf(beta, gamma) {
+  return Math.asin(Math.cos(beta * RAD) * Math.cos(gamma * RAD)) / RAD;
 }
 
 // Set for toddlers: a small neck doesn't bend far or hold still, and wobbles, looks round and droops.
@@ -24,14 +19,9 @@ const HOLD_MS = { got: 200, skip: 250 };
 const BACK_MS = 250; // back at rest this long before the next answer
 const STUCK_MS = 2500; // leaning back this long after a skip isn't a tilt: it's how the phone rests now
 
-const SWING = 15; // degrees of turn that make one swing of a head shaking no
-const SWINGS = 3; // left, right, left: a look round is only one or two...
-const SHAKE_MS = 1300; // ...and slower than this
-const STILL_MS = 600; // no swing for this long and the shake is over
-
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 
-/** Turns readings into answers: "got" for a nod down, "skip" for a tip back or a shake of the head.
+/** Turns readings into answers: "got" for a nod down, "skip" for a tip back. Turning or shaking the head is neither.
  *  One answer per move: the head has to come back, and settle, before the next. */
 export class Tilt {
   armed = false;
@@ -39,10 +29,8 @@ export class Tilt {
   #leans = []; // [when, lean] while resting
   #pose = null; // "got", "skip", or null for neither
   #since = 0;
-  #shake = new Shake();
-  #shook = false;
 
-  read({ lean, turn }, now) {
+  read(lean, now) {
     const pose = this.#poseAt(lean);
     if (pose !== this.#pose) {
       this.#pose = pose;
@@ -55,16 +43,10 @@ export class Tilt {
       return null;
     }
     if (pose === null || this.armed) this.#learn(lean, now);
-    const shaken = this.#shake.read(Math.abs(lean) < 65 ? turn : null, now);
-    if (this.#shook && now - this.#shake.lastSwing >= STILL_MS) this.#shook = false;
-    if (pose === null && this.rest !== null && held >= BACK_MS && !this.#shook) this.armed = true;
-    if (!this.armed) return null;
-    const answer = pose && held >= HOLD_MS[pose] ? pose : pose !== "got" && shaken ? "skip" : null;
-    if (answer) {
-      this.armed = false;
-      this.#shook = shaken; // one long shake is one skip
-    }
-    return answer;
+    if (pose === null && this.rest !== null && held >= BACK_MS) this.armed = true;
+    if (!this.armed || !pose || held < HOLD_MS[pose]) return null;
+    this.armed = false;
+    return pose;
   }
 
   #poseAt(lean) {
@@ -82,42 +64,6 @@ export class Tilt {
     if (now - this.#leans[0][0] < BACK_MS && this.rest === null) return;
     const sorted = this.#leans.map((l) => l[1]).sort((a, b) => a - b);
     this.rest = sorted[sorted.length >> 1];
-  }
-}
-
-/** Spots a head shaking no: quick swings one way and then the other. */
-class Shake {
-  lastSwing = -Infinity;
-  #last = null;
-  #at = 0; // how far round it has turned in all, so 359 to 1 is a small step
-  #low = 0;
-  #high = 0;
-  #way = 0; // 1 or -1, the way of the swing it's in
-  #swings = [];
-
-  read(turn, now) {
-    if (turn === null) {
-      this.#last = null;
-      this.#way = this.#at = this.#low = this.#high = 0;
-      this.#swings = [];
-      return false;
-    }
-    if (this.#last !== null) this.#at += ((turn - this.#last + 540) % 360) - 180;
-    this.#last = turn;
-    this.#low = Math.min(this.#low, this.#at);
-    this.#high = Math.max(this.#high, this.#at);
-    const way = this.#way !== 1 && this.#at - this.#low >= SWING ? 1
-      : this.#way !== -1 && this.#high - this.#at >= SWING ? -1 : 0;
-    if (way) {
-      this.#way = way;
-      this.#swings.push(now);
-      this.lastSwing = now;
-    }
-    // Once in a swing only its far end matters, for the swing back.
-    if (this.#way === 1) this.#low = this.#at;
-    if (this.#way === -1) this.#high = this.#at;
-    this.#swings = this.#swings.filter((t) => now - t <= SHAKE_MS);
-    return way !== 0 && this.#swings.length >= SWINGS;
   }
 }
 
