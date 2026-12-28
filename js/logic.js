@@ -7,11 +7,12 @@ export function screenUp(beta, gamma) {
   return Math.cos(beta * rad) * Math.cos(gamma * rad);
 }
 
-// Set for toddlers, who wobble, look round and let the phone droop: only a big, held tilt is an answer.
-const UPRIGHT = 0.4; // closer to 0 than this is back on the forehead...
-const UPRIGHT_MS = 400; // ...and it has to stay there this long before the next answer
-const TIPPED = { got: 0.8, skip: 0.87 }; // about 55 degrees down, 60 back
-const HOLD_MS = { got: 400, skip: 700 }; // tipping back happens by accident more, so it takes longer
+// Set for toddlers: a small neck doesn't bend far or hold still, but it does wobble, look round and droop.
+const UPRIGHT = { down: 0.35, back: 0.5 }; // back on the forehead (which leans back about 20 to 30 degrees)...
+const UPRIGHT_MS = 250; // ...and it has to stay there this long before the next answer
+const TIPPED = { got: 0.6, skip: 0.75 }; // about 37 degrees down, 49 back
+const SLACK = 0.1; // a nod that wobbles back this little is still the same nod
+const HOLD_MS = { got: 200, skip: 400 }; // tipping back happens by accident more, so it takes longer
 
 /** Turns tilt readings into answers: "got" for a nod down, "skip" for a tip back. One answer per nod:
  *  the phone has to come back upright, and settle, before the next. */
@@ -21,8 +22,9 @@ export class Tilt {
   #since = 0;
 
   read(up, now) {
-    const pose = Math.abs(up) < UPRIGHT ? "upright"
-      : up <= -TIPPED.got ? "got" : up >= TIPPED.skip ? "skip" : null;
+    const slack = (pose) => (this.#pose === pose ? SLACK : 0);
+    const pose = up > -UPRIGHT.down && up < UPRIGHT.back ? "upright"
+      : up <= slack("got") - TIPPED.got ? "got" : up >= TIPPED.skip - slack("skip") ? "skip" : null;
     if (pose !== this.#pose) {
       this.#pose = pose;
       this.#since = now;
