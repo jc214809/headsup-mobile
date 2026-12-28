@@ -141,10 +141,10 @@ async function countDown() {
   unlock();
   stayAwake();
   show("count");
-  for (const n of [3, 2, 1]) {
+  for (const n of [5, 4, 3, 2, 1]) {
     $("count-number").textContent = n;
     play("tick");
-    await wait(800);
+    await wait(1000);
     if (mine !== step) return;
   }
   play("go");
