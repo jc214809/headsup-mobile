@@ -19,6 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image, ImageDraw
 
+import cutouts
 import drawn
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -266,6 +267,8 @@ PACKS = {
         ("R2-D2", ref("many Star Wars.jpg", (200, 34, 402, 270))),
         ("BB-8", ref("many Star Wars.jpg", (33, 44, 192, 248))),
     ],
+    # Cut from the sheets in tools/art (see tools/cutouts.py), bead pieces first.
+    "Pokémon": [(name, f"cut:{name}/{i}") for name, pieces in cutouts.CUTOUTS.items() for i in range(len(pieces))],
     "Villains & Spooky": [
         ("Maleficent", "villains:Maleficent"),
         ("Evil Queen", "villains:The Evil Queen"),
@@ -402,6 +405,9 @@ def load(led):
                 old, new = source["recolor"]
                 out = {p: new if near(c, old) else c for p, c in out.items()}
             return biggest_piece(out)
+        if source.startswith("cut:"):  # not cells: a picture of its own
+            name, i = source.removeprefix("cut:").split("/")
+            return cutouts.cutout(*cutouts.CUTOUTS[name][int(i)])
         if source.startswith("drawn:"):
             return drawn.cells(*source.removeprefix("drawn:").split("/"))
         if source == "castle":
@@ -472,8 +478,13 @@ def main():
         seen[slug] = seen.get(slug, 0) + 1
         if seen[slug] > 1:  # another picture of someone already in
             slug += f"-{seen[slug]}"
-        im = sticker(cells)
-        im.quantize(64, method=Image.Quantize.FASTOCTREE).save(
+        if isinstance(cells, Image.Image):
+            im, colours = cutouts.sticker(cells, LONG_SIDE, OUTLINE), 128
+            cells = {(x, y): p[:3] for x in range(cells.width) for y in range(cells.height)
+                     if (p := cells.getpixel((x, y)))[3]}
+        else:
+            im, colours = sticker(cells), 64
+        im.quantize(colours, method=Image.Quantize.FASTOCTREE).save(
             os.path.join(ROOT, "pics", slug + ".png"), optimize=True)
         last = card_for(cells, last)
         used[last] += 1
